@@ -1,58 +1,178 @@
-## Caraway's Agent Builder Chat UI
+# Caraway's Agent Builder Chat UI
 
-This application is deployed using DigitalOcean App Platform.
+A Next.js application for building agent chat interfaces powered by OpenAI ChatKit, deployed on Digital Ocean App Platform.
 
-**Note**: Following these steps may result in charges for the use of DigitalOcean services.
+## Features
 
-### Requirements
+- 🤖 OpenAI ChatKit integration for intelligent chat interactions
+- 🎨 Dark/Light mode support with system preference detection
+- 📱 Responsive design with Tailwind CSS v4
+- 🔒 Secure session management with HTTP-only cookies
+- 📎 File upload support
+- 🚀 Optimized for Digital Ocean App Platform deployment
 
-* You need a DigitalOcean account. If you do not already have one, first [sign up](https://cloud.digitalocean.com/registrations/new).
+## Prerequisites
 
-## Deploy the App
+- Node.js 20.x or later
+- npm or yarn
+- OpenAI API Key
+- OpenAI ChatKit Workflow ID
 
-Click the following button to deploy the app to App Platform. If you are not currently logged in with your DigitalOcean account, this button prompts you to to log in.
+## Getting Started
 
-[![Deploy to DigitalOcean](https://www.deploytodo.com/do-btn-blue.svg)](https://cloud.digitalocean.com/apps/new?repo=https://github.com/digitalocean/sample-nextjs/tree/main)
+### 1. Install Dependencies
 
-Note that, for the purposes of this tutorial, this button deploys the app directly from DigitalOcean's GitHub repository, which disables automatic redeployment since you cannot change our template. If you want automatic redeployment or you want to change the sample app's code to your own, we instead recommend you fork [our repository](https://github.com/digitalocean/sample-nextjs/tree/main).
+```bash
+npm install
+```
 
-To fork our repository, click the **Fork** button in the top-right of [its page on GitHub](https://github.com/digitalocean/sample-nextjs/tree/main), then follow the on-screen instructions. To learn more about forking repos, see the [GitHub documentation](https://docs.github.com/en/github/getting-started-with-github/fork-a-repo).
+### 2. Configure Environment Variables
 
-After forking the repo, you can view the same README in your own GitHub org; for example, in `https://github.com/<your-org>/sample-nextjs`. To deploy the new repo, visit the [control panel](https://cloud.digitalocean.com/apps) and click the **Create App** button. This takes you to the app creation page. Under **Service Provider**, select **GitHub**. Then, under **Repository**, select your newly-forked repo. Ensure that your branch is set to **main** and **Autodeploy** is checked on. Finally, click **Next**.
+Create a `.env.local` file in the root directory with the following variables:
 
-After clicking the **Deploy to DigitalOcean** button or completing the instructions above to fork the repo, follow these steps:
+```env
+# Required: Your OpenAI API Key
+OPENAI_API_KEY=your_openai_api_key_here
 
-1. Configure the app, such as by specifying HTTP routes, declaring environment variables, or adding a database. For the purposes of this tutorial, this step is optional.
-1. Provide a name for your app and select the region to deploy your app to, then click **Next**. By default, App Platform selects the region closest to you. Unless your app needs to interface with external services, your chosen region does not affect the app's performance, since to all App Platform apps are routed through a global CDN.
-1. On the following screen, leave all the fields as they are and click **Next**.
-1. Confirm your plan settings and how many containers you want to launch and click **Launch Basic/Pro App**.
+# Required: Your ChatKit Workflow ID
+NEXT_PUBLIC_CHATKIT_WORKFLOW_ID=wf_your_workflow_id_here
 
-After, you should see a "Building..." progress indicator. You can click **View Logs** to see more details of the build. It can take a few minutes for the build to finish, but you can follow the progress in the **Deployments** tab.
+# Optional: ChatKit API Base (defaults to https://api.openai.com)
+# CHATKIT_API_BASE=https://api.openai.com
+```
 
-Once the build completes successfully, click the **Live App** link in the header and you should see your running application in a new tab, displaying the home page.
+### 3. Run Development Server
 
+```bash
+npm run dev
+```
 
-## Make Changes to Your App
+Open [http://localhost:3000](http://localhost:3000) to view the application.
 
-If you forked our repo, you can now make changes to your copy of the sample app. Pushing a new change to the forked repo automatically redeploys the app to App Platform with zero downtime.
+## Building for Production
 
-Here's an example code change you can make for this app:
+### Local Build
 
-1. Edit `pages/index.js` and replace "Welcome to Your Next.js App" with a different greeting
-1. Commit the change to the `main` branch. Normally it's a better practice to create a new branch for your change and then merge that branch to `main` after review, but for this demo you can commit to the `main` branch directly.
-1. Visit the [control panel](https://cloud.digitalocean.com/apps) and navigate to your sample app.
-1. You should see a "Building..." progress indicator, just like when you first created the app.
-1. Once the build completes successfully, click the **Live App** link in the header and you should see your updated application running. You may need to force refresh the page in your browser (e.g. using **Shift** + **Reload**).
+```bash
+npm run build
+```
 
-## Learn More
+This will create a static export in the `_static` directory.
 
-To learn more about App Platform and how to manage and update your application, see [our App Platform documentation](https://www.digitalocean.com/docs/app-platform/).
+### Test Production Build Locally
 
-## Delete the App
+```bash
+npm start
+```
 
-When you no longer need this sample application running live, you can delete it by following these steps:
-1. Visit the [Apps control panel](https://cloud.digitalocean.com/apps).
-2. Navigate to the sample app.
-3. In the **Settings** tab, click **Destroy**.
+This will run the sammy.js startup script and serve the static files on port 8080 (or the PORT environment variable).
 
-**Note**: If you do not delete your app, charges for using DigitalOcean services will continue to accrue.
+## Deployment to Digital Ocean
+
+This application is configured for deployment to Digital Ocean App Platform with static site export.
+
+### Configuration
+
+The `next.config.js` is already configured with:
+- `output: 'export'` - Enables static site generation
+- `distDir: "_static"` - Output directory for Digital Ocean
+- `images.unoptimized: true` - Required for static export
+
+### Environment Variables in Digital Ocean
+
+In your Digital Ocean App Platform settings, add the following environment variables:
+
+1. `OPENAI_API_KEY` - Your OpenAI API key (encrypted)
+2. `NEXT_PUBLIC_CHATKIT_WORKFLOW_ID` - Your ChatKit workflow ID
+3. `PORT` - (Optional) Port number, defaults to 8080
+
+### Build Command
+
+```
+npm run build
+```
+
+### Run Command
+
+```
+npm start
+```
+
+## Project Structure
+
+```
+do-agentbuilder-frontend/
+├── app/
+│   ├── api/
+│   │   └── create-session/
+│   │       └── route.ts          # API route for ChatKit session creation
+│   ├── App.tsx                    # Main app component
+│   ├── globals.css                # Global styles with Tailwind
+│   ├── layout.tsx                 # Root layout with ChatKit script
+│   └── page.tsx                   # Home page
+├── components/
+│   ├── ChatKitPanel.tsx           # ChatKit integration component
+│   └── ErrorOverlay.tsx           # Error display component
+├── hooks/
+│   └── useColorScheme.ts          # Color scheme management hook
+├── lib/
+│   └── config.ts                  # ChatKit configuration
+├── public/
+│   └── background.jpg             # Static assets
+├── next.config.js                 # Next.js configuration
+├── tsconfig.json                  # TypeScript configuration
+├── postcss.config.mjs             # PostCSS configuration for Tailwind
+├── eslint.config.mjs              # ESLint configuration
+├── package.json                   # Dependencies and scripts
+└── sammy.js                       # Startup script for Digital Ocean
+```
+
+## Customization
+
+### ChatKit Configuration
+
+Edit `lib/config.ts` to customize:
+- Starter prompts
+- Greeting message
+- Placeholder text
+- Theme colors and styling
+
+### Styling
+
+The application uses Tailwind CSS v4. Global styles are in `app/globals.css`.
+
+## Security Features
+
+- HTTP-only cookies for session management
+- Secure flag enabled in production
+- OWASP Top 10 security recommendations enforced
+- Edge runtime for API routes
+- SameSite cookie protection
+
+## Troubleshooting
+
+### ChatKit Not Loading
+
+1. Verify `NEXT_PUBLIC_CHATKIT_WORKFLOW_ID` is set correctly
+2. Check browser console for script loading errors
+3. Ensure ChatKit CDN script is accessible
+
+### API Route Errors
+
+1. Verify `OPENAI_API_KEY` is set in environment variables
+2. Check Digital Ocean logs for detailed error messages
+3. Ensure the workflow ID is valid
+
+### Build Errors
+
+1. Run `npm install` to ensure all dependencies are installed
+2. Check TypeScript errors with `npm run lint`
+3. Verify Node.js version is 20.x or later
+
+## License
+
+ISC
+
+## Support
+
+For issues or questions, please contact the development team.
