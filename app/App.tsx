@@ -1,23 +1,38 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { ChatKitPanel, type FactAction } from "@/components/ChatKitPanel";
 import { useColorScheme } from "@/hooks/useColorScheme";
+import { debugLog } from "@/lib/config";
 
 export default function App() {
   const { scheme, setScheme } = useColorScheme();
 
+  useEffect(() => {
+    debugLog("App", "Component mounted", { scheme });
+    return () => {
+      debugLog("App", "Component unmounting");
+    };
+  }, [scheme]);
+
+  useEffect(() => {
+    debugLog("App", "Color scheme changed", { scheme });
+  }, [scheme]);
+
   const handleWidgetAction = useCallback(async (action: FactAction) => {
-    if (process.env.NODE_ENV !== "production") {
-      console.info("[ChatKitPanel] widget action", action);
-    }
+    debugLog("App", "Widget action received", action);
   }, []);
 
   const handleResponseEnd = useCallback(() => {
-    if (process.env.NODE_ENV !== "production") {
-      console.debug("[ChatKitPanel] response end");
-    }
+    debugLog("App", "Response end callback triggered");
   }, []);
+
+  const handleThemeRequest = useCallback((newScheme: typeof scheme) => {
+    debugLog("App", "Theme change requested", { from: scheme, to: newScheme });
+    setScheme(newScheme);
+  }, [scheme, setScheme]);
+
+  debugLog("App", "Rendering", { scheme });
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-end bg-slate-100 dark:bg-slate-950">
@@ -26,7 +41,7 @@ export default function App() {
           theme={scheme}
           onWidgetAction={handleWidgetAction}
           onResponseEnd={handleResponseEnd}
-          onThemeRequest={setScheme}
+          onThemeRequest={handleThemeRequest}
         />
       </div>
     </main>

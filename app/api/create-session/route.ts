@@ -1,4 +1,4 @@
-import { WORKFLOW_ID } from "@/lib/config";
+import { WORKFLOW_ID, debugLog, errorLog } from "@/lib/config";
 
 export const runtime = "edge";
 
@@ -18,13 +18,19 @@ const SESSION_COOKIE_NAME = "chatkit_session_id";
 const SESSION_COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 
 export async function POST(request: Request): Promise<Response> {
+  debugLog("create-session", "POST request received");
   if (request.method !== "POST") {
+    debugLog("create-session", "Method not allowed", { method: request.method });
     return methodNotAllowedResponse();
   }
   let sessionCookie: string | null = null;
   try {
     const openaiApiKey = process.env.OPENAI_API_KEY;
+    debugLog("create-session", "Checking OpenAI API key", {
+      hasKey: !!openaiApiKey,
+    });
     if (!openaiApiKey) {
+      errorLog("create-session", "Missing OPENAI_API_KEY environment variable");
       return new Response(
         JSON.stringify({
           error: "Missing OPENAI_API_KEY environment variable",
@@ -43,14 +49,15 @@ export async function POST(request: Request): Promise<Response> {
     const resolvedWorkflowId =
       parsedBody?.workflow?.id ?? parsedBody?.workflowId ?? WORKFLOW_ID;
 
-    if (process.env.NODE_ENV !== "production") {
-      console.info("[create-session] handling request", {
-        resolvedWorkflowId,
-        body: JSON.stringify(parsedBody),
-      });
-    }
+    debugLog("create-session", "Request details", {
+      resolvedWorkflowId,
+      userId,
+      hasSessionCookie: !!sessionCookie,
+      body: parsedBody,
+    });
 
     if (!resolvedWorkflowId) {
+      errorLog("create-session", "Missing workflow id");
       return buildJsonResponse(
         { error: "Missing workflow id" },
         400,
@@ -61,6 +68,11 @@ export async function POST(request: Request): Promise<Response> {
 
     const apiBase = process.env.CHATKIT_API_BASE ?? DEFAULT_CHATKIT_BASE;
     const url = `${apiBase}/v1/chatkit/sessions`;
+    debugLog("create-session", "Calling OpenAI ChatKit API", {
+      url,
+      workflowId: resolvedWorkflowId,
+      userId,
+    });
     const upstreamResponse = await fetch(url, {
       method: "POST",
       headers: {
@@ -80,12 +92,10 @@ export async function POST(request: Request): Promise<Response> {
       }),
     });
 
-    if (process.env.NODE_ENV !== "production") {
-      console.info("[create-session] upstream response", {
-        status: upstreamResponse.status,
-        statusText: upstreamResponse.statusText,
-      });
-    }
+    debugLog("create-session", "Upstream response received", {
+      status: upstreamResponse.status,
+      statusText: upstreamResponse.statusText,
+    });
 
     const upstreamJson = (await upstreamResponse.json().catch(() => ({}))) as
       | Record<string, unknown>
@@ -93,10 +103,11 @@ export async function POST(request: Request): Promise<Response> {
 
     if (!upstreamResponse.ok) {
       const upstreamError = extractUpstreamError(upstreamJson);
-      console.error("OpenAI ChatKit session creation failed", {
+      errorLog("create-session", "OpenAI ChatKit session creation failed", {
         status: upstreamResponse.status,
         statusText: upstreamResponse.statusText,
         body: upstreamJson,
+        error: upstreamError,
       });
       return buildJsonResponse(
         {
@@ -113,6 +124,10 @@ export async function POST(request: Request): Promise<Response> {
 
     const clientSecret = upstreamJson?.client_secret ?? null;
     const expiresAfter = upstreamJson?.expires_after ?? null;
+    debugLog("create-session", "Session created successfully", {
+      hasClientSecret: !!clientSecret,
+      expiresAfter,
+    });
     const responsePayload = {
       client_secret: clientSecret,
       expires_after: expiresAfter,
@@ -125,7 +140,7 @@ export async function POST(request: Request): Promise<Response> {
       sessionCookie
     );
   } catch (error) {
-    console.error("Create session error", error);
+    errorLog("create-session", "Unexpected error", error);
     return buildJsonResponse(
       { error: "Unexpected error" },
       500,

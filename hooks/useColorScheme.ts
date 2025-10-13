@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { debugLog } from "@/lib/config";
 
 export type ColorScheme = "light" | "dark";
 export type ColorSchemePreference = ColorScheme | "system";
@@ -121,19 +122,34 @@ export function useColorScheme(
     if (typeof window === "undefined") {
       return initialPreference;
     }
-    return readStoredPreference() ?? initialPreference;
+    const stored = readStoredPreference() ?? initialPreference;
+    debugLog("useColorScheme", "Initializing preference", {
+      stored,
+      initialPreference,
+    });
+    return stored;
   });
 
   const scheme = useMemo<ColorScheme>(
-    () => (preference === "system" ? systemScheme : preference),
+    () => {
+      const resolved = preference === "system" ? systemScheme : preference;
+      debugLog("useColorScheme", "Resolving scheme", {
+        preference,
+        systemScheme,
+        resolved,
+      });
+      return resolved;
+    },
     [preference, systemScheme]
   );
 
   useEffect(() => {
+    debugLog("useColorScheme", "Persisting preference", { preference });
     persistPreference(preference);
   }, [preference]);
 
   useEffect(() => {
+    debugLog("useColorScheme", "Applying scheme to document", { scheme });
     applyDocumentScheme(scheme);
   }, [scheme]);
 
@@ -157,14 +173,17 @@ export function useColorScheme(
   }, []);
 
   const setPreference = useCallback((next: ColorSchemePreference) => {
+    debugLog("useColorScheme", "Setting preference", { next });
     setPreferenceState(next);
   }, []);
 
   const setScheme = useCallback((next: ColorScheme) => {
+    debugLog("useColorScheme", "Setting scheme", { next });
     setPreferenceState(next);
   }, []);
 
   const resetPreference = useCallback(() => {
+    debugLog("useColorScheme", "Resetting preference to system");
     setPreferenceState("system");
   }, []);
 

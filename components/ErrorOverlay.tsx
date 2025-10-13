@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import type { ReactNode } from "react";
+import { debugLog } from "@/lib/config";
 
 type ErrorOverlayProps = {
   error: string | null;
@@ -15,15 +17,29 @@ export function ErrorOverlay({
   onRetry,
   retryLabel,
 }: ErrorOverlayProps) {
+  useEffect(() => {
+    debugLog("ErrorOverlay", "State changed", {
+      hasError: !!error,
+      hasFallback: !!fallbackMessage,
+      hasRetry: !!onRetry,
+      error,
+      fallbackMessage,
+    });
+  }, [error, fallbackMessage, onRetry]);
+
   if (!error && !fallbackMessage) {
+    debugLog("ErrorOverlay", "Not rendering - no error or fallback message");
     return null;
   }
 
   const content = error ?? fallbackMessage;
 
   if (!content) {
+    debugLog("ErrorOverlay", "Not rendering - no content");
     return null;
   }
+
+  debugLog("ErrorOverlay", "Rendering overlay", { content, isError: !!error });
 
   return (
     <div className="pointer-events-none absolute inset-0 z-10 flex h-full w-full flex-col justify-center rounded-[inherit] bg-white/85 p-6 text-center backdrop-blur dark:bg-slate-900/90">
