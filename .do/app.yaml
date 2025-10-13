@@ -1,0 +1,8 @@
+name: caraways-agent-builder-chat-ui
+services:
+- environment_slug: node-js
+  github:
+    branch: main
+    deploy_on_push: true
+    repo: digitalocean/sample-nextjs
+  name: caraways-agent-builder-chat-ui
